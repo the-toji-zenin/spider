@@ -1,3 +1,4 @@
+import { compatiblePresets, connectPreset } from "./runtime/compatiblePresets";
 import * as vscode from "vscode";
 import { CHAT_PERMISSION_COMMANDS, COMMANDS, EXTENSION_NAME } from "./shared/constants";
 import { SECRET_KEYS, STORAGE_KEYS, readState } from "./shared/storageKeys";
@@ -222,6 +223,32 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     AgentEditorPanel.createOrShow(context.extensionUri, agentWebviewHost);
   });
 
+  const connectPresetCommand = vscode.commands.registerCommand(COMMANDS.connectPreset, async () => {
+    const preset = await vscode.window.showQuickPick(
+      compatiblePresets.map(item => ({ ...item, description: item.modelId, detail: item.baseUrl })),
+      { placeHolder: "Choose a hosted model for all Spider sessions" },
+    );
+    if (!preset) return;
+    const key = await vscode.window.showInputBox({
+      password: true,
+      prompt: `Enter a ${preset.label} key to check ${preset.baseUrl}/models and save it in VS Code SecretStorage`,
+    });
+    if (!key?.trim()) return;
+    try {
+      await connectPreset(
+        preset, key.trim(),
+        (id, value) => providerCredentials.store(id, value),
+        config => runtimeManager.setProvider(config),
+      );
+      if (!runtimeManager.listSessions().length) runtimeManager.createSession(getWorkspacePath());
+      void vscode.window.showInformationMessage(`Connected to ${preset.label} with ${preset.modelId}.`);
+    } catch {
+      void vscode.window.showErrorMessage(
+        `Could not connect to ${preset.label}. Check the API key and access to ${preset.modelId}.`,
+      );
+    }
+  });
+
   const openSettingsCommand = vscode.commands.registerCommand(COMMANDS.openSettings, async () => {
     logger.info("Open settings command invoked", { operation: "openSettings" });
     AgentEditorPanel.createOrShow(context.extensionUri, agentWebviewHost);
@@ -236,6 +263,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   context.subscriptions.push(
     openAgentCommand,
     openAgentEditorCommand,
+    connectPresetCommand,
     openSettingsCommand,
     openHistoryCommand,
   );

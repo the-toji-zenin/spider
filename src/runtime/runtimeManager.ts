@@ -1,3 +1,4 @@
+import { compatiblePresets } from "./compatiblePresets";
 import * as vscode from "vscode";
 import * as path from "node:path";
 import type { PermissionManager } from "../permissions/permissionManager";
@@ -916,6 +917,10 @@ export class RuntimeManager implements vscode.Disposable, SubagentRunner {
     const saved = this.options.providerConfigStore?.load();
     if (!saved) {
       return undefined;
+    }
+    if (saved.provider === "openai-compatible" && compatiblePresets.some(p => p.baseUrl === saved.baseUrl)) {
+      const profileId = profileIdFor(saved.provider, saved.baseUrl);
+      return { config: { ...saved, profileId }, applied: false };
     }
     if (CREDENTIAL_PROVIDERS.has(saved.provider)) {
       return { config: saved, applied: false };
