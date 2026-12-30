@@ -177,6 +177,25 @@ With local providers such as Ollama, your coding workload can remain on your mac
 
 # Quick Start
 
+## Hosted Chat Completions presets
+
+Run **Spider: Connect Chat Completions Preset** in the VS Code Command Palette.
+Review the destination and model, then enter a key issued by that service in
+the VS Code password prompt. Connecting checks the model list without sending
+a chat prompt. Selection applies to all Spider sessions.
+
+| Service | API root | Starting model |
+| --- | --- | --- |
+| OpenAI | `https://api.openai.com/v1` | `gpt-4.1-mini` |
+| DeepSeek | `https://api.deepseek.com` | `deepseek-flash` |
+| Deftrouter | `https://api.deftrouter.com/v1` | `gpt-6.3-astra` |
+
+Each preset uses a separate SecretStorage profile. Run the command again to
+replace a key. If the model is missing from the account's catalog, the
+selection stays unchanged. These presets use Spider's existing compatible
+chat runtime. Model listing does not verify support for every tool.
+For another endpoint or model, keep using the custom OpenAI-compatible settings.
+
 ## Local AI with Ollama
 
 Install and start Ollama:

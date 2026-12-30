@@ -46,6 +46,7 @@
     "onView:spider.agent",
     "onCommand:spider.openAgent",
     "onCommand:spider.openAgentEditor",
+    "onCommand:spider.connectPreset",
     "onCommand:spider.openSettings",
     "onCommand:spider.openHistory",
     "onChatParticipant:spider.spider"
@@ -146,6 +147,11 @@
       {
         "command": "spider.openAgentEditor",
         "title": "Open Agent Editor",
+        "category": "Spider"
+      },
+      {
+        "command": "spider.connectPreset",
+        "title": "Connect Chat Completions Preset",
         "category": "Spider"
       },
       {

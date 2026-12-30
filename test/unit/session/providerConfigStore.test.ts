@@ -266,6 +266,17 @@ describe("RuntimeManager provider restore", () => {
     expect(manager.provider).toBeUndefined();
   });
 
+  it("restores hosted credentials only for the matching preset origin", async () => {
+    const baseUrl = "https://api.deftrouter.com/v1";
+    const manager = makeManager({
+      [LEGACY_KEY]: { provider: "openai-compatible", modelId: "gpt-6.3-astra", baseUrl },
+    });
+    const restored = await manager.restoreProviderConfig();
+    expect(restored?.applied).toBe(false);
+    expect(restored?.config.profileId).toBe(profileIdFor("openai-compatible", baseUrl));
+    expect(manager.provider).toBeUndefined();
+  });
+
   it("applies a saved local provider config directly", async () => {
     const memento: Record<string, unknown> = {
       [LEGACY_KEY]: { provider: "ollama", modelId: "qwen2.5:0.5b-instruct", baseUrl: "http://127.0.0.1:11434" },

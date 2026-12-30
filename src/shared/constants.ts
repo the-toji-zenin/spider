@@ -9,6 +9,7 @@ export const EXTENSION_VERSION = "0.1.0";
 export const COMMANDS = {
   openAgent: "spider.openAgent",
   openAgentEditor: "spider.openAgentEditor",
+  connectPreset: "spider.connectPreset",
   openSettings: "spider.openSettings",
   openHistory: "spider.openHistory",
 } as const;
